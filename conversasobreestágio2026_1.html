@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Café Pedagógico - Estágio Supervisionado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #8b0000;
+            text-align: center;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #38761d;
+            margin-top: 15px;
+            font-size: 1.2em;
+        }
+        .quiz-container {
+            min-height: 250px;
+            margin-bottom: 20px;
+        }
+        .question-card {
+            display: none;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .question-card p {
+            font-weight: bold;
+            margin-top: 0;
+        }
+        .option input[type="radio"] {
+            display: none; /* Esconde o radio padrão */
+        }
+        .option label {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s, border-color 0.3s;
+            border: 1px solid #ccc;
+            font-weight: normal;
+        }
+        .option label:hover {
+            background-color: #e9e9e9;
+        }
+        .option input[type="radio"]:checked + label {
+            background-color: #d1e7dd;
+            border-color: #155724;
+            font-weight: bold;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.95em;
+        }
+        .correct-fb {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect-fb {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .controls button {
+            padding: 10px 15px;
+            background-color: #8b0000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+            width: auto;
+            display: inline-block;
+        }
+        .controls button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .results {
+            text-align: center;
+            margin-top: 20px;
+            padding: 25px;
+            border: 2px dashed #8b0000;
+            border-radius: 6px;
+            font-size: 1.3em;
+            display: none;
+        }
+        .score-display {
+            text-align: right;
+            font-weight: bold;
+            color: #38761d;
+            margin-bottom: 15px;
+        }
+        .current-question {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>☕ Quiz: Café Pedagógico</h1>
+    <p>Responda às questões abaixo para testar seu conhecimento sobre o Estágio Supervisionado.</p>
+
+    <div class="score-display" id="scoreDisplay"></div>
+    <div class="current-question" id="currentQuestionInfo"></div>
+
+    <div class="quiz-container" id="quizContainer">
+        </div>
+
+    <div class="controls">
+        <button type="button" id="submitButton" onclick="submitAnswer()" disabled>Confirmar Resposta</button>
+        <button type="button" id="nextButton" onclick="nextQuestion()" disabled>Próxima Pergunta &raquo;</button>
+    </div>
+
+    <div class="results" id="results"></div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "O Núcleo de Estágio da Unyleya é o setor responsável por quais tipos de questões relacionadas ao estágio curricular supervisionado?",
+            options: {
+                A: "Apenas pelas questões pedagógicas do estágio em sala de aula, deixando a parte administrativa para a Secretaria.",
+                B: "Apenas pela formalização burocrática dos documentos, como o Termo de Compromisso de Estágio (TCE).",
+                C: "Tanto pelas questões administrativas (documentação e convênios) quanto pela coordenação dos professores orientadores.",
+                D: "Apenas pela busca de escolas com convênio para estágio remunerado, sem responsabilidade pelo estágio obrigatório."
+            },
+            answer: 'C',
+            feedback: "O Núcleo de Estágio é o setor específico da faculdade responsável por acompanhar administrativamente o estágio (convênios, documentação) e coordena a equipe de professores orientadores para a parte pedagógica."
+        },
+        {
+            question: "Qual documento é considerado o 'contrato de estágio' e cuja formalização completa é o ponto mais crítico para iniciar o estágio e garantir o seguro obrigatório?",
+            options: {
+                A: "Carta de Aceite da Escola.",
+                B: "Plano de Aula aprovado pelo professor orientador.",
+                C: "Termo de Compromisso de Estágio (TCE).",
+                D: "Relatório Contextual."
+            },
+            answer: 'C',
+            feedback: "O Termo de Compromisso de Estágio (TCE) é o contrato exigido por Lei Federal para o início do estágio e garantia do seguro."
+        },
+        {
+            question: "Qual é o processo fundamental e de cumprimento obrigatório que deve ser realizado antes que o aluno possa iniciar o estágio supervisionado em sala de aula na escola?",
+            options: {
+                A: "Apenas exige uma conversa com a direção da escola e autorização dela.",
+                B: "Apenas a apresentação da Carta de Aceite preenchida e assinada pela escola.",
+                C: "A formalização do Termo de Compromisso de Estágio (TCE), que exige a assinatura da escola, aluno e Núcleo de Estágio.",
+                D: "A formalização do Termo de Compromisso de Estágio (TCE) com a assinatura da escola e aluno."
+            },
+            answer: 'C',
+            feedback: "O início do estágio na escola só é liberado após a formalização do Termo de Compromisso de Estágio (TCE), que deve ser assinado obrigatoriamente pela escola, pelo aluno e pelo Núcleo de Estágio. Sem o TCE formalizado, o estágio está em situação irregular."
+        },
+        {
+            question: "Um aluno começou a cumprir suas 200 horas de estágio na escola sem a assinatura do Termo de Compromisso de Estágio (TCE) pelo Núcleo de Estágio. Qual é a principal consequência dessa situação, conforme a legislação e a orientação do Núcleo?",
+            options: {
+                A: "O aluno terá as 200 horas aprovadas, mas o professor orientador aplicará uma multa na nota final.",
+                B: "O estágio é considerado irregular, as horas cumpridas sem o TCE formalizado não são válidas e o aluno não estará coberto pelo seguro obrigatório.",
+                C: "O estágio é válido desde que o aluno tenha a assinatura da escola e a do professor orientador do curso.",
+                D: "O seguro obrigatório é liberado automaticamente após o início da disciplina, garantindo a cobertura total, mas as horas podem ser questionadas."
+            },
+            answer: 'B',
+            feedback: "O estágio em situação irregular (sem o TCE formalizado) acarreta duas grandes consequências: as horas não são contabilizadas (invalidação) e o aluno perde a cobertura do seguro obrigatório de estágio. A lei de estágio exige a formalização para proteger tanto o aluno quanto a escola."
+        },
+        {
+            question: "Além das horas presenciais na escola, qual é uma das atividades obrigatórias que deve ser realizada semanalmente pelos alunos, conforme o cronograma e a orientação dos professores?",
+            options: {
+                A: "Regência de pelo menos uma aula de 60 minutos.",
+                B: "Postagem do Termo de Compromisso na sala da disciplina.",
+                C: "Realização de Encontro Síncrono pelo Teams com o professor orientador.",
+                D: "Entrega do Relatório Contextual ou do Relatório de Análise."
+            },
+            answer: 'C',
+            feedback: "O Encontro Síncrono pelo Teams é uma atividade obrigatória e semanal. É um momento crucial para o aluno discutir suas vivências e dificuldades no estágio, tirando dúvidas e recebendo orientações pedagógicas."
+        },
+        {
+            question: "A Regência de Aula, uma das atividades obrigatórias, deve ter a duração mínima de:",
+            options: {
+                A: "Pelo menos 1 hora (60 minutos).",
+                B: "Pelo menos 2 horas (120 minutos).",
+                C: "Não há duração mínima, apenas a realização da atividade.",
+                D: "O tempo de regência de uma aula completa na escola (o que pode variar)."
+            },
+            answer: 'A',
+            feedback: "A regência de aula deve ser de, pelo menos, 60 minutos (1 hora) e só é realizada após a aprovação do Plano de Aula pelo professor orientador."
+        },
+        {
+            question: "Qual é o benefício do aluno de estágio que decide ter uma postura proativa na escola (oferecendo-se para ajudar o professor regente, tirando dúvidas de alunos, participando de planejamentos), em vez de ser apenas um observador passivo?",
+            options: {
+                A: "Permite que o aluno solicite uma dispensa das atividades de Regência e do Encontro Síncrono.",
+                B: "Garante que o aluno possa aproveitar as horas de estágio remunerado em outra escola.",
+                C: "Diminui a burocracia do processo de formalização e entrega dos documentos.",
+                D: "Aumenta a visibilidade do seu potencial, podendo gerar a indicação ou contratação como professor ou estagiário remunerado pela escola."
+            },
+            answer: 'D',
+            feedback: "Uma postura proativa, participando ativamente e ajudando o professor (ex: no planejamento ou com alunos com dificuldade), permite que a escola reconheça o valor do estagiário, o que pode levar a convites para vagas remuneradas ou, após a formatura, à contratação como professor."
+        },
+        {
+            question: "O aluno que está cursando a disciplina Estágio Supervisionado pode fazer estágio remunerado?",
+            options: {
+                A: "Não. Ele deve abandonar o estágio obrigatório e focar no remunerado, pois o remunerado é mais vantajoso.",
+                B: "Sim. Ele pode fazer o estágio remunerado, se for no mesmo segmento e cumprir a carga horária do estágio obrigatório, a partir do início da disciplina.",
+                C: "Sim. Ele deve solicitar ao Núcleo de Estágio a prorrogação imediata do prazo de entrega de seu TCE.",
+                D: "Não. Ele deve cumprir as 200 horas obrigatórias presencialmente e só depois iniciar o estágio remunerado."
+            },
+            answer: 'B',
+            feedback: "O aluno pode realizar o estágio remunerado, desde que sejam no mesmo segmento de ensino. As horas do estágio supervisionado somente serão contabilizadas a partir do início da disciplina."
+        },
+        {
+            question: "Quais são os canais de comunicação que o Núcleo de Estágio disponibiliza para tirar dúvidas sobre questões administrativas (como o Termo de Compromisso de Estágio e convênios)?",
+            options: {
+                A: "Apenas o e-mail oficial (estagio.graduacao@unyleya.edu.br).",
+                B: "Apenas o encontro síncrono semanal com o professor orientador.",
+                C: "Abertura de Ocorrência no Serviço de Atenção ao Aluno, e-mail oficial e WhatsApp.",
+                D: "Contato direto apenas com os professores orientadores."
+            },
+            answer: 'C',
+            feedback: "Os canais de comunicação com o Núcleo de e Estágio para dúvidas administrativas são: Abertura de Ocorrência (SAA), o e-mail estagio.graduacao@unyleya.edu.br e o WhatsApp (61 9174-4492)."
+        },
+        {
+            question: "Qual o requisito essencial para que o aluno possa realizar a Regência de Aula durante o estágio?",
+            options: {
+                A: "Apenas ter cumprido, no mínimo, 100 horas de observação.",
+                B: "A regência deve ser feita antes de qualquer Encontro Síncrono.",
+                C: "O Plano de Aula deve estar aprovado pelo professor orientador.",
+                D: "Ter a aprovação da diretoria, independente da aprovação do professor orientador."
+            },
+            answer: 'C',
+            feedback: "A Regência de Aula só pode ser realizada após o Plano de Aula estar aprovado pelo professor orientador, garantindo o preparo e a segurança do estagiário."
+        },
+        {
+            question: "Em qual local o Estágio Supervisionado Obrigatório pode ser realizado?",
+            options: {
+                A: "Exclusivamente em escolas públicas municipais e estaduais.",
+                B: "Somente em empresas que ofereçam estágio remunerado na área de Pedagogia Empresarial.",
+                C: "Tanto em escolas públicas quanto em escolas particulares conveniadas ou não com a Unyleya, desde que haja a formalização do TCE.",
+                D: "Apenas em escolas parceiras da faculdade que estejam listadas no link de escolas conveniadas."
+            },
+            answer: 'C',
+            feedback: "O estágio pode ser feito tanto em escolas públicas quanto particulares, independente da existência de convênio. A única exigência é que a formalização seja feita por meio do Termo de Compromisso de Estágio (TCE)."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // Função para carregar e exibir a pergunta atual
+    function loadQuestion() {
+        const quizContainer = document.getElementById('quizContainer');
+        const currentQuestionInfo = document.getElementById('currentQuestionInfo');
+        const currentQuestion = quizData[currentQuestionIndex];
+        
+        // Reseta o estado dos botões e a visibilidade
+        document.getElementById('submitButton').disabled = true;
+        document.getElementById('nextButton').style.display = 'none';
+        document.getElementById('submitButton').style.display = 'inline-block';
+        
+        currentQuestionInfo.innerHTML = `Pergunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+        document.getElementById('scoreDisplay').innerHTML = `Acertos: ${score}`;
+
+        let questionHTML = `<div class="question-card" id="q${currentQuestionIndex}">`;
+        questionHTML += `<h2>Pergunta ${currentQuestionIndex + 1}</h2>`;
+        questionHTML += `<p>${currentQuestion.question}</p>`;
+        questionHTML += `<div class="option">`;
+        
+        for (const optionKey in currentQuestion.options) {
+            // Cria input e label com o ID do input no 'for' do label
+            questionHTML += `
+                <input type="radio" id="q${currentQuestionIndex}${optionKey}" name="q${currentQuestionIndex}" value="${optionKey}">
+                <label for="q${currentQuestionIndex}${optionKey}">${optionKey}. ${currentQuestion.options[optionKey]}</label>
+            `;
+        }
+        
+        questionHTML += `</div>`;
+        questionHTML += `<div class="feedback" id="feedback${currentQuestionIndex}"></div>`;
+        questionHTML += `</div>`;
+
+        quizContainer.innerHTML = questionHTML;
+        document.getElementById(`q${currentQuestionIndex}`).style.display = 'block';
+        answered = false;
+    }
+
+    // Função para habilitar o botão de confirmar
+    function enableSubmit() {
+        // Verifica se algum radio da pergunta atual está checado
+        const selectedOption = document.querySelector(`input[name="q${currentQuestionIndex}"]:checked`);
+        if (selectedOption && !answered) {
+            document.getElementById('submitButton').disabled = false;
+        }
+    }
+    
+    // Adiciona listener de mudança para qualquer opção na div do quiz
+    document.getElementById('quizContainer').addEventListener('change', (event) => {
+        if (event.target.type === 'radio') {
+            enableSubmit();
+        }
+    });
+
+    // Função para submeter a resposta e mostrar feedback
+    function submitAnswer() {
+        if (answered) return; 
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const selectedOption = document.querySelector(`input[name="q${currentQuestionIndex}"]:checked`);
+        const feedbackDiv = document.getElementById(`feedback${currentQuestionIndex}`);
+        
+        if (!selectedOption) {
+            alert("Por favor, selecione uma resposta.");
+            return;
+        }
+
+        answered = true;
+        document.getElementById('submitButton').style.display = 'none';
+        document.getElementById('nextButton').style.display = 'inline-block';
+        document.getElementById('nextButton').disabled = false;
+        
+        // Desabilita todos os inputs após a submissão
+        document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`).forEach(input => input.disabled = true);
+
+        const isCorrect = selectedOption.value === currentQuestion.answer;
+
+        if (isCorrect) {
+            score++;
+            feedbackDiv.classList.add('correct-fb');
+            feedbackDiv.innerHTML = `<p><strong>Sua resposta está Correta!</strong></p> <p><strong>Gabarito:</strong> Alternativa ${currentQuestion.answer}. ${currentQuestion.feedback}</p>`;
+        } else {
+            feedbackDiv.classList.add('incorrect-fb');
+            feedbackDiv.innerHTML = `<p><strong>Sua resposta está Incorreta.</strong></p> <p><strong>Gabarito:</strong> Alternativa ${currentQuestion.answer}. ${currentQuestion.feedback}</p>`;
+        }
+        
+        feedbackDiv.style.display = 'block';
+        document.getElementById('scoreDisplay').innerHTML = `Acertos: ${score}`;
+
+        if (currentQuestionIndex === quizData.length - 1) {
+            document.getElementById('nextButton').textContent = 'Finalizar Quiz';
+        }
+    }
+
+    // Função para ir para a próxima pergunta ou finalizar
+    function nextQuestion() {
+        if (!answered) return; 
+
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+            document.getElementById('nextButton').disabled = true;
+            document.getElementById('nextButton').style.display = 'none';
+            document.getElementById('submitButton').style.display = 'inline-block';
+        } else {
+            showResults();
+        }
+    }
+
+    // Função para mostrar os resultados finais
+    function showResults() {
+        const resultsDiv = document.getElementById('results');
+        document.getElementById('quizContainer').style.display = 'none';
+        document.querySelector('.controls').style.display = 'none';
+        document.getElementById('currentQuestionInfo').style.display = 'none';
+        document.getElementById('scoreDisplay').style.display = 'none';
+
+        resultsDiv.innerHTML = `
+            <h2>✅ Quiz Finalizado!</h2>
+            <p>Parabéns por completar o quiz, Fábio!</p>
+            <p>Você acertou **${score}** de **${quizData.length}** perguntas.</p>
+            <p style="font-size: 1.1em; color: ${score >= quizData.length * 0.7 ? '#155724' : '#721c24'}; margin-top: 15px;">
+                ${score >= quizData.length * 0.7 ? 'Excelente desempenho! Você demonstrou domínio sobre os temas centrais do estágio.' : 'Revise os tópicos para garantir que a formalização do seu estágio seja perfeita.'}
+            </p>
+        `;
+        resultsDiv.style.display = 'block';
+    }
+
+    // Inicia o quiz
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
